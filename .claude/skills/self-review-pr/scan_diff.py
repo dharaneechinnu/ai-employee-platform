@@ -52,6 +52,11 @@ RULES = [
     Rule("MED", re.compile(r"\b(httpx|requests|aiohttp)\.[\w.]*(get|post|put|delete|request|AsyncClient)\b"), "outbound HTTP: is the URL user-supplied? use check_service_url", ("backend/app",)),
     Rule("MED", re.compile(r"allow_private_urls|ALLOW_PRIVATE_URLS"), "private URL guard touched", ("backend/app",)),
     Rule("MED", re.compile(r"\bdisable\w*\b.*\b(auth|csrf|cors|rate)", re.I), "something security-related is being switched off", ("backend/app",)),
+    Rule("HIGH", re.compile(r"create_subprocess_(exec|shell)|subprocess\.(run|Popen|call|check_output)"), "starts a process: can its input reach the worker's environ or files? (backend-principles B3)", ("backend/app",)),
+    Rule("MED", re.compile(r"follow_redirects\s*=\s*True"), "redirects followed automatically: fine for fixed APIs, never for a supplied URL (D2)", ("backend/app",)),
+    Rule("MED", re.compile(r"asyncio\.gather\(|TaskGroup\("), "concurrent work: does any branch share one AsyncSession? (A6)", ("backend/app",)),
+    Rule("MED", re.compile(r"[\"']_session[\"']"), "a tool uses the run's shared session: safe under parallel tool calls? (A6)", ("backend/app",)),
+    Rule("MED", re.compile(r"f[\"'][a-z+]+://\{"), "connection string built with an f-string: use URL.create (D3)", ("backend/app",)),
     Rule("INFO", re.compile(r"stop_cause\s*=\s*[\"'](\w+)[\"']"), "stop cause literal: needs a plain message and a test", ("backend/app",)),
     Rule("INFO", re.compile(r"cron\("), "cron job: bounded, safe to run twice, registered?", ("backend/app/workers",)),
 ]

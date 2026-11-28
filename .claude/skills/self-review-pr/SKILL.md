@@ -63,6 +63,10 @@ patterns, not bugs. A clean scan proves nothing.
 
 ## 3. Security review
 
+The full rule set, with the reason for each rule, is in
+`.claude/skills/backend-principles/SKILL.md`. Check every rule the diff touches; the table
+below is the short form.
+
 Read the diff against each line. Baton's promises are in the code comments;
 break one and it is a blocker.
 
@@ -77,6 +81,9 @@ break one and it is a blocker.
 | **Limits** | New public or expensive endpoints are rate limited. Loops that call a model have a step, token and time budget. |
 | **Supply chain and CI** | New dependencies are needed, pinned and from the usual index. Changes to `.github/workflows` do not widen permissions or print secrets. |
 | **Logs** | No personal data or tool arguments in `log.*` beyond ids and names. |
+| **Code a person or model writes** | Cannot reach the worker's environment (`/proc/<parent>/environ`), its files or its network. An import blocklist is not a sandbox (backend-principles B3). |
+| **Shared session** | Nothing run with `asyncio.gather` uses the run's one `AsyncSession` without a lock every user takes (A6). |
+| **Hosts checked at call time** | A database, IMAP, SMTP or provider host is checked when it is called, not only when saved (D1). |
 
 ## 4. Backend user-blocker review
 
@@ -95,7 +102,8 @@ and can a scheduled agent still run? Check each:
    across a model call.
 5. **Defaults that change behaviour:** routing, concurrency, timeouts, retention. Say who notices.
 6. **Cron jobs:** registered in `workers/main.py`, safe to run twice, bounded in size,
-   one bad row does not stop the batch.
+   one bad row does not stop the batch (each row in its own `try` or transaction).
+   A sweep that ends runs records them the way `_finish` does.
 7. **Error messages** a person sees are plain sentences that say what to do next.
 
 ## 5. Agent stop-cause review
@@ -115,7 +123,10 @@ Every run must end, be recorded, and tell the person why. Known causes: `complet
 4. **Unattended runs** never wait for an approval; "ask first" becomes a refusal.
 5. **Provider failures** map as documented in `providers/fallback.py` (rate limit retries then
    switch, refused key switches at once, malformed request does not switch).
-6. **Each cause has a test** that asserts the status, the stop cause, the message the person
+6. **Tool calls are answered in full.** A model message with N tool calls gets N tool results
+   before the next model call, also when one of them paused for approval, and budgets used
+   before a pause still count after it (backend-principles E3, E4).
+7. **Each cause has a test** that asserts the status, the stop cause, the message the person
    sees and the event. List cause to test in the report; a cause without a test is a finding.
 
 ## 6. Report
