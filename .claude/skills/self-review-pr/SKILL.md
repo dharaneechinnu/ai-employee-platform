@@ -26,6 +26,10 @@ gh pr view --json number,title,baseRefName,headRefName,files,additions,deletions
 git diff --stat origin/main...HEAD
 ```
 
+In cloud sessions `gh pr` fails (GraphQL is refused). Use REST instead:
+`gh api repos/dharaneechinnu/ai-employee-platform/pulls/<n> --jq '{title,base:.base.ref,head:.head.ref}'`
+and `.../pulls/<n>/files --paginate --jq '.[].filename'`.
+
 Sort the changed files by layer: `api/` routes, `services/`, `agent/`,
 `workers/`, `db/` and `alembic/`, `core/`, `config.py`, tests, frontend, CI.
 A change in a layer you do not read is not reviewed. Read every changed
