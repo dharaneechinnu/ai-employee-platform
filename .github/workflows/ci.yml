@@ -98,5 +98,8 @@ jobs:
       - name: Install
         run: npm ci
 
+      - name: Unit tests
+        run: npm test
+
       - name: Types and production build
         run: npm run build
