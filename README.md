@@ -494,6 +494,7 @@ make lint                  # ruff, ruff format check, mypy strict
 make check                 # lint, then tests
 cd frontend && npm run lint    # TypeScript check
 cd frontend && npm run build   # TypeScript check and production build
+cd frontend && npm test        # unit tests for the shared helpers in src/lib (Node's own test runner, no extra packages)
 ```
 
 `make test` creates and migrates a separate database, `ai_employee_test`, and never touches the development database. Tests use scripted and stub providers, so they need no API key and cost nothing.
@@ -504,7 +505,7 @@ cd frontend && npm run build   # TypeScript check and production build
 | `backend/tests/integration` | Routes against real Postgres and Redis: sign-up and sign-in, chat, agents, approvals, memory, providers, connections, the Platform Admin |
 | `backend/tests/isolation` | Every table that holds a person's data has `owner_id` |
 
-GitHub Actions runs ruff, mypy, a migrate-forward-and-back check and the backend tests, and the frontend type check and production build, on every push to `main` and every pull request.
+GitHub Actions runs ruff, mypy, a migrate-forward-and-back check and the backend tests, and the frontend unit tests, type check and production build, on every push to `main` and every pull request.
 
 ## Project layout
 
